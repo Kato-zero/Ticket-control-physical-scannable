@@ -1,298 +1,952 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Chat Practice</title>
-  <style>
-    [hidden] { display: none !important; }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, sans-serif;
-      background: #f4f4f5;
-      color: #18181b;
-      height: 100vh;
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
-    }
-    header {
-      background: #2563eb;
-      color: #fff;
-      padding: 12px 16px;
-      padding-top: calc(12px + env(safe-area-inset-top, 0px));
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    header h1 { font-size: 1.05rem; margin: 0; }
-    #notify {
-      background: #fff;
-      color: #2563eb;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font: inherit;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-    #status { font-size: 0.8rem; color: #52525b; padding: 4px 16px 0; min-height: 1em; }
-    #messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .msg {
-      max-width: 75%;
-      padding: 8px 12px;
-      border-radius: 14px;
-      background: #e4e4e7;
-      align-self: flex-start;
-    }
-    .msg.mine { background: #2563eb; color: #fff; align-self: flex-end; }
-    .msg .who { font-size: 0.75rem; opacity: 0.7; margin-bottom: 2px; }
-    .msg .text { white-space: pre-wrap; word-break: break-word; }
-    #sendForm {
-      display: flex;
-      gap: 8px;
-      padding: 12px;
-      padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-      background: #fff;
-      border-top: 1px solid #e4e4e7;
-    }
-    input {
-      flex: 1;
-      font: inherit;
-      padding: 10px 12px;
-      border: 1px solid #d4d4d8;
-      border-radius: 10px;
-      min-width: 0;
-    }
-    button.primary {
-      font: inherit;
-      padding: 10px 16px;
-      border: none;
-      border-radius: 10px;
-      background: #2563eb;
-      color: #fff;
-      cursor: pointer;
-    }
-    #join {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.5);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    #joinBox {
-      background: #fff;
-      border-radius: 12px;
-      padding: 24px;
-      width: 100%;
-      max-width: 340px;
-    }
-    #joinBox h2 { margin: 0 0 6px; font-size: 1.2rem; }
-    #joinBox p { color: #52525b; font-size: 0.9rem; margin: 0 0 14px; }
-    #joinBox input { width: 100%; margin-bottom: 12px; }
-    #joinBox button { width: 100%; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0d0d">
+<title>Ticket Control</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#0d0d0d;--line:#2e2e2e;--muted:#9a9a9a;--text:#f2f2f2;--bad:#ff9b9b;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 'DM Sans',system-ui,-apple-system,sans-serif;min-height:100dvh}
+h1,h2{font-family:'Playfair Display',serif;margin:0;font-weight:700}
+h2{font-size:18px}
+h1{font-size:clamp(22px,4vw,30px);margin-top:4px}
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100dvh}
+aside{border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;gap:18px}
+.brand b{font:700 16px 'Playfair Display';display:block}
+.brand small{color:var(--muted);font-size:10px;letter-spacing:1.5px}
+nav{display:flex;flex-direction:column;gap:4px}
+nav button{text-align:left;background:none;border:1px solid transparent;color:#bdbdbd;padding:10px 12px;border-radius:10px;cursor:pointer;min-height:44px;font:inherit}
+nav button:hover{background:#242424;color:#fff}
+nav button.active{background:#2a2a2a;border-color:#444;color:#fff}
+main{padding:24px clamp(14px,3vw,40px) 60px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#bdbdbd}
+.pill{border:1px solid var(--line);border-radius:30px;padding:6px 12px;font-size:11px;color:var(--muted)}
+.panel{background:linear-gradient(145deg,#1f1f1f,#161616);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.stat .n{font:700 28px 'Playfair Display';margin-top:4px}
+.muted{color:var(--muted)}
+.small{font-size:12px;color:var(--muted)}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.split>.wide{grid-column:1/-1}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar input,.toolbar select{flex:1 1 170px;max-width:280px}
+input,select,textarea{background:#0d0d0d;border:1px solid #444;border-radius:9px;color:var(--text);padding:10px 11px;min-height:42px;width:100%;font:inherit}
+textarea{min-height:0}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;min-width:0}
+.field>span{font-size:11px;color:#c7c7c7}
+.grid-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.grid-form .wide{grid-column:1/-1}
+.btn{border:1px solid #3a3a3a;background:#262626;color:var(--text);padding:9px 14px;border-radius:10px;cursor:pointer;font:600 13px 'DM Sans',sans-serif;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:#aaa}
+.btn.primary{background:linear-gradient(135deg,#fff,#b5b5b5);color:#0d0d0d;border:0}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:6px 10px;min-height:32px;font-size:12px}
+.btn:disabled{opacity:.4;cursor:default}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;max-height:62vh}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #262626;font-size:13px;white-space:nowrap}
+th{position:sticky;top:0;background:#1c1c1c;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px;z-index:1}
+td.wrap{white-space:normal;max-width:320px}
+.tag{display:inline-block;border-radius:30px;padding:3px 9px;font-size:10px;font-weight:700;letter-spacing:.5px}
+.t-unused,.t-closed{background:#333;color:#ddd}
+.t-used,.t-valid,.t-active{background:#e6e6e6;color:#0d0d0d}
+.t-void,.t-invalid{background:#3b2222;color:#ffb3b3}
+.t-duplicate{background:#4a3a14;color:#ffd98a}
+.t-draft{background:#2a2a2a;color:#bbb}
+.bar{height:6px;background:#2a2a2a;border-radius:6px;overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;background:#e6e6e6}
+.check{width:18px;height:18px;accent-color:#e6e6e6}
+#reader{width:100%;min-height:240px;border-radius:12px;overflow:hidden;background:#000}
+.result{border:1px solid var(--line);border-radius:14px;padding:20px;min-height:200px;background:#1a1a1a}
+.result.ok{border-color:#e6e6e6}
+.result.bad{border-color:#666}
+.result h3{font:700 22px 'Playfair Display';margin:8px 0}
+.result p{overflow-wrap:anywhere}
+.qr{background:#fff;padding:8px;border-radius:10px;display:inline-block;line-height:0}
+.design{position:relative;width:100%;background:#0d0d0d;border:1px dashed #6a6a6a;border-radius:12px;overflow:hidden}
+.design>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.qrslot{position:absolute;background:#fff;border-radius:4px;padding:4px;aspect-ratio:1/1;outline:1px dashed #888}
+.qrslot>div{width:100%;height:100%}
+.qrslot canvas,.qrslot img{width:100%;height:100%;display:block}
+.hint{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);text-align:center;padding:20px;font-size:13px}
+.empty{text-align:center;color:var(--muted);padding:28px}
+.hidden{display:none!important}
+.end{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;flex-wrap:wrap}
+dialog{background:#171717;color:var(--text);border:1px solid #3a3a3a;border-radius:16px;padding:20px;width:min(580px,calc(100vw - 28px));max-height:90dvh;overflow:auto}
+dialog::backdrop{background:#000a}
+.toast{position:fixed;right:16px;bottom:16px;background:#262626;border:1px solid #888;border-radius:12px;padding:12px 16px;z-index:99;max-width:360px;box-shadow:0 10px 30px #0008;font-size:13px}
+.toast.bad{border-color:var(--bad)}
+.view{animation:fade .2s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+#printArea{display:none}
+.tk{position:relative;overflow:hidden;background:#fff;width:100%}
+.tk>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@page{size:A4 portrait;margin:1.5cm}
+@media print{
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{display:block!important;position:absolute;left:0;top:0;width:15cm}
+  .sheet{display:flex!important;flex-direction:column;gap:0.8cm;break-after:page;page-break-after:always}
+  .sheet:last-child{break-after:auto;page-break-after:auto}
+  .tk{width:15cm!important;height:2.5cm!important;aspect-ratio:auto!important;border:0;border-radius:0}
+}
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  aside{position:sticky;top:0;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px 14px;z-index:5;background:rgba(13,13,13,.96);gap:10px}
+  nav{flex-direction:row;overflow-x:auto;gap:6px}
+  nav button{white-space:nowrap;border-radius:999px;border-color:#2e2e2e;min-height:38px;padding:8px 14px}
+  main{padding:16px 14px 60px}
+  .scan{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .tablewrap{border:0;max-height:none;overflow:visible}
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{background:#1c1c1c;border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin-bottom:10px}
+  td{white-space:normal;border:0;padding:6px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right}
+  td::before{content:attr(data-label);color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.5px;text-align:left}
+  td:empty{display:none}
+  input,select,textarea{font-size:16px}
+  .toolbar input,.toolbar select{max-width:none}
+}
+</style>
 </head>
 <body>
-  <header>
-    <h1>Chat Practice</h1>
-    <button id="notify" hidden>Enable notifications</button>
-  </header>
-  <div id="status"></div>
-  <div id="messages"></div>
+<div class="shell">
+  <aside>
+    <div class="brand"><b>Ticket Control</b><small>EVENT OPERATIONS</small></div>
+    <nav id="nav">
+      <button data-act="nav" data-page="dashboard">Dashboard</button>
+      <button data-act="nav" data-page="events">Events</button>
+      <button data-act="nav" data-page="tickets">Tickets</button>
+      <button data-act="nav" data-page="design">Ticket design</button>
+      <button data-act="nav" data-page="scanner">Scanner</button>
+      <button data-act="nav" data-page="logs">Scan logs</button>
+      <button data-act="nav" data-page="data">Data</button>
+    </nav>
+  </aside>
+  <main>
+    <header class="top">
+      <div><div class="eyebrow">Event operations · ticketing</div><h1 id="pageTitle"></h1><p class="small" id="pageSub"></p></div>
+      <span class="pill" id="pill"></span>
+    </header>
+    <section id="view" class="view"></section>
+  </main>
+</div>
 
-  <form id="sendForm">
-    <input id="text" placeholder="Type a message" autocomplete="off" required>
-    <button class="primary" type="submit">Send</button>
+<dialog id="dlg">
+  <form id="dlgForm">
+    <div class="panel-head"><h2 id="dlgTitle"></h2><button type="button" class="btn sm" data-close>✕</button></div>
+    <div id="dlgPreview"></div>
+    <div id="dlgBody" class="grid-form"></div>
+    <div class="end"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary" type="submit">Save</button></div>
   </form>
+</dialog>
 
-  <div id="join" hidden>
-    <div id="joinBox">
-      <h2>Pick a name</h2>
-      <p>Use a different name on each device so you can see notifications arrive.</p>
-      <form id="joinForm">
-        <input id="nameInput" placeholder="Your name" maxlength="30" autocomplete="off" required>
-        <button class="primary" type="submit">Join chat</button>
-      </form>
+<dialog id="cfm">
+  <h2>Please confirm</h2>
+  <p class="muted" id="cfmText"></p>
+  <div class="end"><button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn danger" id="cfmYes">Confirm</button></div>
+</dialog>
+
+<dialog id="txt">
+  <h2 id="txtTitle"></h2>
+  <textarea id="txtArea" rows="12" readonly style="margin:12px 0;font-family:ui-monospace,monospace;font-size:12px"></textarea>
+  <div class="end"><button type="button" class="btn" data-close>Close</button><button type="button" class="btn primary" data-act="copy">Copy</button></div>
+</dialog>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = ts => ts ? new Date(ts).toLocaleString() : '—';
+const num = n => '#' + String(n).padStart(5, '0');
+const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '0%';
+const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const EMPTY = () => ({ events: [], tickets: [], logs: [], design: null });
+const PAGES = {
+  dashboard: ['Dashboard', 'Events, admissions and recent activity at a glance.'],
+  events: ['Events', 'Create, edit and delete events. Only active events accept scans.'],
+  tickets: ['Tickets', 'Generate batches and manage every ticket.'],
+  design: ['Ticket design', 'Upload your ticket artwork and place the QR code.'],
+  scanner: ['Scanner', 'Validate tickets at the door.'],
+  logs: ['Scan logs', 'Audit trail of every scan attempt.'],
+  data: ['Data', 'Backup, restore and reset.']
+};
+
+let db = load();
+const state = { page: 'dashboard', search: '', status: '', eventFilter: '', logSearch: '', logFilter: '', selected: new Set(), scanner: null, locked: false, last: null, printEvent: null };
+
+/* ---------- storage ---------- */
+function load() {
+  try { return Object.assign(EMPTY(), JSON.parse(localStorage.getItem('tc_data_v2')) || {}); }
+  catch (e) { return EMPTY(); }
+}
+function persist() {
+  try { localStorage.setItem('tc_data_v2', JSON.stringify(db)); return true; }
+  catch (e) { toast('Browser storage is full. Export a backup, then remove old data.', 'bad'); return false; }
+}
+function device() {
+  let d = localStorage.getItem('tc_device');
+  if (!d) { d = 'DEV-' + Math.random().toString(36).slice(2, 6).toUpperCase(); localStorage.setItem('tc_device', d); }
+  return d;
+}
+
+/* ---------- helpers ---------- */
+function toast(msg, type = 'ok') {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast' + (type === 'bad' ? ' bad' : '');
+  clearTimeout(toast.h);
+  toast.h = setTimeout(() => t.classList.add('hidden'), 3500);
+}
+const evById = id => db.events.find(e => e.id === id);
+const eventName = id => evById(id)?.name ?? '(deleted event)';
+const ticketsOf = id => db.tickets.filter(t => t.eventId === id);
+const badge = (k, label) => `<span class="tag t-${esc(k)}">${esc(String(label ?? k).toUpperCase())}</span>`;
+const statCard = (l, v, s) => `<div class="panel stat"><div class="small">${l}</div><div class="n">${v}</div><div class="small">${s}</div></div>`;
+function makeCode(used) {
+  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  let c;
+  do {
+    const b = new Uint8Array(8);
+    crypto.getRandomValues(b);
+    c = 'TC-' + [...b].map(x => A[x % A.length]).join('');
+  } while (used.has(c));
+  return c;
+}
+
+/* ---------- dialogs ---------- */
+function openForm({ title, fields, values = {}, preview = '', onSubmit }) {
+  $('#dlgTitle').textContent = title;
+  $('#dlgPreview').innerHTML = preview;
+  $('#dlgBody').innerHTML = fields.map(f => {
+    const v = values[f.name] ?? f.value ?? '';
+    const attrs = `name="${f.name}"${f.required ? ' required' : ''}${f.placeholder ? ` placeholder="${esc(f.placeholder)}"` : ''}${f.min != null ? ` min="${f.min}"` : ''}${f.max != null ? ` max="${f.max}"` : ''}`;
+    let input;
+    if (f.type === 'textarea') input = `<textarea ${attrs} rows="3">${esc(v)}</textarea>`;
+    else if (f.type === 'select') input = `<select ${attrs}>${f.options.map(o => `<option value="${esc(o.value)}"${String(o.value) === String(v) ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`;
+    else input = `<input type="${f.type || 'text'}" value="${esc(v)}" ${attrs}>`;
+    return `<label class="field${f.wide ? ' wide' : ''}"><span>${esc(f.label)}</span>${input}${f.hint ? `<small class="muted">${esc(f.hint)}</small>` : ''}</label>`;
+  }).join('');
+  $('#dlgForm').onsubmit = e => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target));
+    const err = onSubmit(data);
+    if (err) return toast(err, 'bad');
+    $('#dlg').close();
+  };
+  $('#dlg').showModal();
+  $('#dlgBody input, #dlgBody select, #dlgBody textarea')?.focus();
+}
+function confirmBox(message, onYes, label = 'Confirm') {
+  $('#cfmText').textContent = message;
+  $('#cfmYes').textContent = label;
+  $('#cfmYes').onclick = () => { $('#cfm').close(); onYes(); };
+  $('#cfm').showModal();
+}
+function showText(title, text) {
+  $('#txtTitle').textContent = title;
+  $('#txtArea').value = text;
+  $('#txt').showModal();
+  $('#txtArea').select();
+}
+function copyTxt() {
+  const text = $('#txtArea').value;
+  const fallback = () => { $('#txtArea').select(); document.execCommand('copy'); toast('Copied.'); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast('Copied to clipboard.'), fallback);
+  else fallback();
+}
+
+/* ---------- EVENTS: create / edit / delete ---------- */
+const EVENT_FIELDS = [
+  { name: 'name', label: 'Event name', required: true, wide: true, placeholder: 'e.g. Night of Laughter 2026' },
+  { name: 'date', label: 'Date', type: 'date' },
+  { name: 'venue', label: 'Venue', placeholder: 'Hall, city' },
+  { name: 'status', label: 'Status', type: 'select', options: [
+    { value: 'draft', label: 'Draft (not scanning)' },
+    { value: 'active', label: 'Active (scanning allowed)' },
+    { value: 'closed', label: 'Closed' }] },
+  { name: 'description', label: 'Notes', type: 'textarea', wide: true }
+];
+function eventForm(ev) {
+  openForm({
+    title: ev ? 'Edit event' : 'New event',
+    fields: EVENT_FIELDS,
+    values: ev || { status: 'draft' },
+    onSubmit: d => {
+      const name = d.name.trim();
+      if (!name) return 'Event name is required.';
+      if (db.events.some(e => e.id !== ev?.id && e.name.toLowerCase() === name.toLowerCase())) return 'An event with this name already exists.';
+      const rec = { name, date: d.date, venue: d.venue.trim(), status: d.status, description: d.description.trim() };
+      if (ev) Object.assign(ev, rec);
+      else db.events.push({ id: rid(), createdAt: Date.now(), ...rec });
+      persist();
+      toast(ev ? 'Event updated.' : 'Event created.');
+      render();
+    }
+  });
+}
+function deleteEvent(id) {
+  const ev = evById(id);
+  if (!ev) return;
+  const n = ticketsOf(id).length;
+  confirmBox(`Delete "${ev.name}" and its ${n} ticket(s)? This cannot be undone.`, () => {
+    db.tickets = db.tickets.filter(t => t.eventId !== id);
+    db.events = db.events.filter(e => e.id !== id);
+    persist();
+    toast('Event deleted.');
+    render();
+  }, 'Delete');
+}
+
+/* ---------- TICKETS: create / edit / delete / bulk ---------- */
+function batchForm() {
+  if (!db.events.length) return toast('Create an event first.', 'bad');
+  openForm({
+    title: 'Generate ticket batch',
+    values: { eventId: state.eventFilter || db.events[0].id, category: 'General', qty: 50 },
+    fields: [
+      { name: 'eventId', label: 'Event', type: 'select', wide: true, options: db.events.map(e => ({ value: e.id, label: e.name })) },
+      { name: 'category', label: 'Category', required: true },
+      { name: 'qty', label: 'Quantity (1–1000)', type: 'number', min: 1, max: 1000, required: true },
+      { name: 'start', label: 'Starting number', type: 'number', min: 1, placeholder: 'Auto', hint: 'Blank = continue after the last number' },
+      { name: 'batch', label: 'Batch label', placeholder: 'Gate 1 / VIP' }
+    ],
+    onSubmit: d => {
+      const qty = parseInt(d.qty, 10);
+      if (!Number.isInteger(qty) || qty < 1 || qty > 1000) return 'Quantity must be between 1 and 1000.';
+      const existing = ticketsOf(d.eventId);
+      const maxN = existing.reduce((m, t) => Math.max(m, t.number), 0);
+      const start = d.start ? parseInt(d.start, 10) : maxN + 1;
+      if (!Number.isInteger(start) || start < 1) return 'Starting number must be a positive whole number.';
+      const taken = new Set(existing.map(t => t.number));
+      for (let i = 0; i < qty; i++) if (taken.has(start + i)) return `Ticket ${num(start + i)} already exists for this event.`;
+      const codes = new Set(db.tickets.map(t => t.code));
+      for (let i = 0; i < qty; i++) {
+        const code = makeCode(codes);
+        codes.add(code);
+        db.tickets.push({ id: rid(), eventId: d.eventId, number: start + i, code, category: d.category.trim() || 'General', batch: d.batch.trim(), holder: '', status: 'unused', scannedAt: null, createdAt: Date.now() });
+      }
+      persist();
+      state.eventFilter = d.eventId;
+      toast(`Created ${qty} tickets.`);
+      render();
+    }
+  });
+}
+function ticketForm(t) {
+  if (!t) return;
+  openForm({
+    title: `Edit ticket ${num(t.number)}`,
+    values: t,
+    preview: `<div class="toolbar" style="margin-bottom:14px"><div class="qr" id="qrBox"></div><div><b>${esc(eventName(t.eventId))}</b><div class="small">${esc(t.code)}</div></div></div>`,
+    fields: [
+      { name: 'holder', label: 'Holder name', placeholder: 'Optional', wide: true },
+      { name: 'category', label: 'Category', required: true },
+      { name: 'batch', label: 'Batch' },
+      { name: 'status', label: 'Status', type: 'select', options: [
+        { value: 'unused', label: 'Unused' },
+        { value: 'used', label: 'Used (scanned)' },
+        { value: 'void', label: 'Void (cancelled)' }] }
+    ],
+    onSubmit: d => {
+      const category = d.category.trim();
+      if (!category) return 'Category is required.';
+      Object.assign(t, {
+        holder: d.holder.trim(),
+        category,
+        batch: d.batch.trim(),
+        status: d.status,
+        scannedAt: d.status === 'used' ? (t.scannedAt || Date.now()) : null
+      });
+      persist();
+      toast('Ticket updated.');
+      render();
+    }
+  });
+  if (typeof QRCode !== 'undefined') {
+    new QRCode($('#qrBox'), { text: 'TC|' + t.code, width: 120, height: 120, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+  }
+}
+function deleteTickets(ids) {
+  if (!ids.length) return;
+  confirmBox(`Delete ${ids.length} ticket(s)? Their scan history stays in the logs.`, () => {
+    const s = new Set(ids);
+    db.tickets = db.tickets.filter(t => !s.has(t.id));
+    ids.forEach(id => state.selected.delete(id));
+    persist();
+    toast('Tickets deleted.');
+    render();
+  }, 'Delete');
+}
+function setStatus(ids, status) {
+  const s = new Set(ids);
+  db.tickets.forEach(t => {
+    if (!s.has(t.id)) return;
+    t.status = status;
+    t.scannedAt = status === 'used' ? (t.scannedAt || Date.now()) : null;
+  });
+  state.selected.clear();
+  persist();
+  toast(`Marked ${ids.length} ticket(s) as ${status}.`);
+  render();
+}
+function filteredTickets() {
+  const q = state.search.toLowerCase();
+  return db.tickets.filter(t =>
+    (!state.eventFilter || t.eventId === state.eventFilter) &&
+    (!state.status || t.status === state.status) &&
+    (!q || String(t.number).includes(q) || t.code.toLowerCase().includes(q) || (t.holder || '').toLowerCase().includes(q)));
+}
+
+/* ---------- TICKET DESIGN ---------- */
+const DESIGN_DEFAULT = { image: null, wcm: 15, hcm: 2.5, x: 80, y: 15, size: 70 };
+function design() { return Object.assign({}, DESIGN_DEFAULT, db.design || {}); }
+function setDesign(key, val) {
+  const n = +val;
+  if (key !== 'image' && (Number.isNaN(n) || ((key === 'wcm' || key === 'hcm') && n <= 0))) return;
+  db.design = Object.assign(design(), { [key]: key === 'image' ? val : n });
+  persist();
+  DRAW.design?.();
+}
+function uploadDesign(file) {
+  if (!file) return;
+  if (!/^image\//.test(file.type)) return toast('Choose an image file (PNG or JPG).', 'bad');
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const scale = Math.min(1, 1600 / img.naturalWidth);
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * scale);
+    c.height = Math.round(img.naturalHeight * scale);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    const prev = db.design;
+    db.design = Object.assign(design(), { image: c.toDataURL('image/jpeg', 0.9), aspect: c.width / c.height });
+    if (!persist()) { db.design = prev; return; }
+    toast('Ticket design saved.');
+    render();
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); toast('That image could not be read.', 'bad'); };
+  img.src = url;
+}
+function removeDesign() {
+  confirmBox('Remove the ticket design? Your placement settings are kept.', () => {
+    db.design = Object.assign(design(), { image: null });
+    persist();
+    toast('Design removed.');
+    render();
+  }, 'Remove');
+}
+function cardInner(d, code) {
+  return `<img src="${d.image}" alt=""><div class="qrslot" style="left:${d.x}%;top:${d.y}%;height:${d.size}%"><div data-qr="TC|${esc(code)}"></div></div>`;
+}
+function mountQRs(root) {
+  if (typeof QRCode === 'undefined') return;
+  root.querySelectorAll('[data-qr]').forEach(el => new QRCode(el, { text: el.dataset.qr, width: 240, height: 240, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }));
+}
+function drawDesign() {
+  const box = $('#designPreview');
+  if (!box) return;
+  const d = design();
+  ['x', 'y', 'size'].forEach(k => { const l = $('#v' + k[0]); if (l) l.textContent = d[k]; });
+  box.style.aspectRatio = `${d.wcm} / ${d.hcm}`;
+  if (!d.image) { box.innerHTML = '<div class="hint">No design uploaded yet.<br>Upload your ticket image to begin.</div>'; return; }
+  box.innerHTML = cardInner(d, 'SAMPLE000');
+  mountQRs(box);
+}
+function qrDataURL(text) {
+  if (typeof QRCode === 'undefined') return null;
+  const holder = document.createElement('div');
+  new QRCode(holder, { text, width: 240, height: 240, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+  const c = holder.querySelector('canvas');
+  return c ? c.toDataURL('image/png') : holder.querySelector('img').src;
+}
+function buildTicketPDF(list, d) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'cm', format: 'a4' });
+  const W = d.wcm, H = d.hcm, M = 1.5, GAP = 0.8;
+  list.forEach((t, i) => {
+    const slot = i % 5;
+    if (i && slot === 0) doc.addPage();
+    const x = M, y = M + slot * (H + GAP);
+    doc.addImage(d.image, 'JPEG', x, y, W, H);
+    const s = H * d.size / 100;
+    const qx = x + W * d.x / 100, qy = y + H * d.y / 100;
+    doc.setFillColor(255, 255, 255);
+    doc.rect(qx - 0.08, qy - 0.08, s + 0.16, s + 0.16, 'F');
+    const qr = qrDataURL('TC|' + t.code);
+    if (qr) doc.addImage(qr, 'PNG', qx, qy, s, s);
+  });
+  return doc;
+}
+async function downloadPDF() {
+  const d = design();
+  if (!d.image) return toast('Upload your ticket design first.', 'bad');
+  const eid = state.printEvent || db.events[0]?.id;
+  const list = ticketsOf(eid);
+  if (!list.length) return toast('This event has no tickets yet.', 'bad');
+  if (!window.jspdf) return toast('PDF library did not load. Check your connection.', 'bad');
+  toast('Preparing PDF…');
+  const batch = list.slice(0, 500);
+  const blob = buildTicketPDF(batch, d).output('blob');
+  const name = 'tickets-' + (evById(eid)?.name || 'event').replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.pdf';
+  // Browser-native download
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast(`Saved ${batch.length} ticket(s) as PDF.`);
+}
+function preparePrint() {
+  const d = design();
+  if (!d.image) return toast('Upload your ticket design first.', 'bad');
+  const list = ticketsOf(state.printEvent || db.events[0]?.id);
+  if (!list.length) return toast('This event has no tickets yet.', 'bad');
+  const batch = list.slice(0, 500);
+  const pa = $('#printArea');
+  const cards = batch.map(t => `<div class="tk" style="aspect-ratio:${d.wcm} / ${d.hcm}">${cardInner(d, t.code)}</div>`);
+  const sheets = [];
+  for (let i = 0; i < cards.length; i += 5) sheets.push(`<div class="sheet">${cards.slice(i, i + 5).join('')}</div>`);
+  pa.innerHTML = sheets.join('');
+  mountQRs(pa);
+  toast(`Print sheet ready: ${batch.length} ticket(s) at ${d.wcm} × ${d.hcm} cm. Use Export → PDF in the artifact menu, Tickets print five per A4 page, so print at 100% scale.`);
+}
+
+/* ---------- SCANNER ---------- */
+function validate(raw) {
+  if (state.locked) return;
+  state.locked = true;
+  setTimeout(() => state.locked = false, 1200);
+  const code = String(raw || '').trim().replace(/^TC\|/i, '').toUpperCase();
+  if (!code) return;
+  const t = db.tickets.find(x => x.code === code);
+  let r, msg;
+  if (!t) { r = 'invalid'; msg = 'No ticket with this code exists on this device.'; }
+  else if (evById(t.eventId)?.status !== 'active') { r = 'invalid'; msg = `"${eventName(t.eventId)}" is not active for scanning.`; }
+  else if (t.status === 'void') { r = 'void'; msg = 'This ticket has been voided.'; }
+  else if (t.status === 'used') { r = 'duplicate'; msg = `Already scanned at ${fmt(t.scannedAt)}.`; }
+  else { t.status = 'used'; t.scannedAt = Date.now(); r = 'valid'; msg = 'Entry allowed.'; }
+  db.logs.unshift({ id: rid(), at: Date.now(), code, ticketId: t?.id || null, result: r, device: device(), note: msg });
+  if (db.logs.length > 5000) db.logs.length = 5000;
+  persist();
+  state.last = { r, msg, t };
+  renderScanResult();
+}
+function renderScanResult() {
+  const el = $('#scanResult');
+  if (!el) return;
+  const r = state.last;
+  if (!r) {
+    el.className = 'result';
+    el.innerHTML = '<div class="muted">READY TO SCAN</div><h3>Awaiting ticket</h3>';
+  } else {
+    const ok = r.r === 'valid';
+    const head = ok ? 'Entry allowed' : r.r === 'duplicate' ? 'Already used' : r.r === 'void' ? 'Ticket voided' : 'Rejected';
+    el.className = 'result ' + (ok ? 'ok' : 'bad');
+    el.innerHTML = `${badge(r.r)}<h3>${head}</h3><p>${esc(r.msg)}</p>${r.t ? `<p class="small">${num(r.t.number)} · ${esc(r.t.category)}<br>${esc(eventName(r.t.eventId))}<br>${esc(r.t.code)}</p>` : ''}`;
+  }
+  const today = new Date().setHours(0, 0, 0, 0);
+  const L = db.logs.filter(l => l.at >= today);
+  const statsEl = $('#scanStats');
+  if (statsEl) statsEl.textContent = `Today: ${L.filter(l => l.result === 'valid').length} admitted · ${L.filter(l => l.result !== 'valid').length} rejected`;
+}
+async function startCam() {
+  if (!window.Html5Qrcode) return toast('Scanner library did not load. Check your connection.', 'bad');
+  try {
+    if (state.scanner?.isScanning) await state.scanner.stop();
+    state.scanner = new Html5Qrcode('reader');
+    await state.scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: 240 }, t => validate(t), () => {});
+    toast('Camera started.');
+  } catch (e) {
+    toast('Camera unavailable: ' + (e.message || e), 'bad');
+  }
+}
+async function stopCam() {
+  try { if (state.scanner?.isScanning) { await state.scanner.stop(); toast('Camera stopped.'); } }
+  catch (e) { /* camera already released */ }
+}
+
+/* ---------- logs ---------- */
+function clearLogs() {
+  confirmBox('Delete all scan logs? Ticket statuses are not affected.', () => {
+    db.logs = [];
+    persist();
+    toast('Logs cleared.');
+    render();
+  }, 'Clear');
+}
+
+/* ---------- data import / export ---------- */
+function csvText(rows, cols) {
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  return [cols.join(','), ...rows.map(r => cols.map(c => q(r[c])).join(','))].join('\n');
+}
+function exportTickets() {
+  const rows = db.tickets.map(t => ({ ticket: t.number, code: t.code, event: eventName(t.eventId), category: t.category, batch: t.batch, holder: t.holder, status: t.status, scanned_at: fmt(t.scannedAt) }));
+  showText('Ticket register (CSV)', csvText(rows, ['ticket', 'code', 'event', 'category', 'batch', 'holder', 'status', 'scanned_at']));
+}
+function exportLogs() {
+  const rows = db.logs.map(l => ({ time: fmt(l.at), code: l.code, result: l.result, device: l.device, note: l.note }));
+  showText('Scan log (CSV)', csvText(rows, ['time', 'code', 'result', 'device', 'note']));
+}
+function importText(text) {
+  let o;
+  try { o = JSON.parse(text); } catch (e) { return toast('That is not valid JSON.', 'bad'); }
+  if (!o || !Array.isArray(o.events) || !Array.isArray(o.tickets) || !Array.isArray(o.logs)) return toast('Backup format not recognised.', 'bad');
+  confirmBox(`Replace current data with ${o.events.length} events, ${o.tickets.length} tickets and ${o.logs.length} logs?`, () => {
+    db = { events: o.events, tickets: o.tickets, logs: o.logs, design: o.design || null };
+    state.selected.clear();
+    persist();
+    toast('Backup restored.');
+    setPage('dashboard');
+  }, 'Replace');
+}
+function importPaste() {
+  openForm({
+    title: 'Restore from backup',
+    fields: [{ name: 'json', label: 'Paste backup JSON', type: 'textarea', required: true, wide: true }],
+    onSubmit: d => { setTimeout(() => importText(d.json), 0); }
+  });
+}
+function eraseAll() {
+  confirmBox('Erase all events, tickets and logs from this browser? This cannot be undone.', () => {
+    db = EMPTY();
+    state.selected.clear();
+    persist();
+    toast('All data erased.');
+    setPage('dashboard');
+  }, 'Erase everything');
+}
+
+/* ---------- views ---------- */
+function vDashboard() {
+  const T = db.tickets;
+  const used = T.filter(t => t.status === 'used').length;
+  const voided = T.filter(t => t.status === 'void').length;
+  const rejected = db.logs.filter(l => l.result !== 'valid').length;
+  const events = db.events.slice(0, 6).map(e => {
+    const TT = ticketsOf(e.id), u = TT.filter(t => t.status === 'used').length;
+    return `<div style="margin-bottom:14px"><div class="panel-head" style="margin:0 0 6px"><b>${esc(e.name)}</b>${badge(e.status)}</div><div class="bar"><i style="width:${pct(u, TT.length)}"></i></div><div class="small">${u} of ${TT.length} admitted</div></div>`;
+  }).join('');
+  const recent = db.logs.slice(0, 8).map(l => `<div class="panel-head" style="margin:0 0 10px"><span>${esc(l.code || '—')}<br><span class="small">${fmt(l.at)}</span></span>${badge(l.result)}</div>`).join('');
+  return `<div class="stats">
+      ${statCard('Events', db.events.length, `${db.events.filter(e => e.status === 'active').length} active`)}
+      ${statCard('Tickets', T.length, `${T.length - used - voided} unused · ${voided} void`)}
+      ${statCard('Admitted', used, pct(used, T.length) + ' of issued')}
+      ${statCard('Rejected scans', rejected, 'Duplicates, invalid or void')}
     </div>
-  </div>
+    <div class="split">
+      <div class="panel">
+        <div class="panel-head"><h2>Events</h2><button class="btn sm" data-act="nav" data-page="events">Manage</button></div>
+        ${events || '<div class="empty">No events yet.</div>'}
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Recent activity</h2><button class="btn sm" data-act="nav" data-page="logs">All logs</button></div>
+        ${recent || '<div class="empty">No scans yet.</div>'}
+      </div>
+    </div>`;
+}
+function vEvents() {
+  return `<div class="panel">
+    <div class="panel-head">
+      <div><h2>All events</h2><p class="small">Each event has its own ticket numbering.</p></div>
+      <button class="btn primary" data-act="new-event">+ New event</button>
+    </div>
+    <div class="toolbar"><input type="search" placeholder="Search events…" data-input="events"></div>
+    <div class="tablewrap" style="margin-top:12px"><table>
+      <thead><tr><th>Name</th><th>Date</th><th>Venue</th><th>Status</th><th>Tickets</th><th>Admitted</th><th></th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+  </div>`;
+}
+function drawEvents() {
+  const q = state.search.toLowerCase();
+  const rows = db.events.filter(e => !q || (e.name + ' ' + e.venue).toLowerCase().includes(q));
+  $('#tb').innerHTML = rows.length ? rows.map(e => {
+    const T = ticketsOf(e.id), u = T.filter(t => t.status === 'used').length;
+    return `<tr>
+      <td data-label="Name"><b>${esc(e.name)}</b></td>
+      <td data-label="Date">${esc(e.date || '—')}</td>
+      <td data-label="Venue">${esc(e.venue || '—')}</td>
+      <td data-label="Status">${badge(e.status)}</td>
+      <td data-label="Tickets">${T.length}</td>
+      <td data-label="Admitted"><div class="bar"><i style="width:${pct(u, T.length)}"></i></div></td>
+      <td><div class="toolbar" style="justify-content:flex-end">
+        <button class="btn sm" data-act="view-tickets" data-id="${e.id}">Tickets</button>
+        <button class="btn sm" data-act="edit-event" data-id="${e.id}">Edit</button>
+        <button class="btn sm danger" data-act="del-event" data-id="${e.id}">Delete</button>
+      </div></td></tr>`;
+  }).join('') : `<tr><td colspan="7" class="empty">${db.events.length ? 'No events match your search.' : 'No events yet. Create your first event.'}</td></tr>`;
+}
+function vTickets() {
+  const opts = db.events.map(e => `<option value="${e.id}"${e.id === state.eventFilter ? ' selected' : ''}>${esc(e.name)}</option>`).join('');
+  const st = ['unused', 'used', 'void'].map(s => `<option value="${s}"${state.status === s ? ' selected' : ''}>${s === 'used' ? 'Scanned' : s[0].toUpperCase() + s.slice(1)}</option>`).join('');
+  return `<div class="panel">
+    <div class="panel-head">
+      <div><h2>Ticket register</h2><p class="small">Generate batches, edit holders and status, void or delete.</p></div>
+      <div class="toolbar">
+        <button class="btn" data-act="export-tickets">Export CSV</button>
+        <button class="btn primary" data-act="new-batch">+ Generate batch</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <input type="search" placeholder="Search number, code or holder…" data-input="tickets">
+      <select data-input="tickets" data-key="eventFilter"><option value="">All events</option>${opts}</select>
+      <select data-input="tickets" data-key="status"><option value="">All statuses</option>${st}</select>
+    </div>
+    <div id="bulk" class="toolbar hidden" style="margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px">
+      <span><b id="selCount">0</b> selected</span>
+      <button class="btn sm" data-act="bulk" data-to="void">Void</button>
+      <button class="btn sm" data-act="bulk" data-to="unused">Restore</button>
+      <button class="btn sm danger" data-act="bulk-del">Delete</button>
+    </div>
+    <div class="tablewrap" style="margin-top:12px"><table>
+      <thead><tr><th><input type="checkbox" class="check" data-act="sel-all" aria-label="Select all"></th><th>Ticket</th><th>Code</th><th>Event</th><th>Category</th><th>Batch</th><th>Holder</th><th>Status</th><th>Scanned</th><th></th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+  </div>`;
+}
+function drawTickets() {
+  const rows = filteredTickets();
+  $('#tb').innerHTML = rows.length ? rows.slice(0, 500).map(t => `<tr>
+    <td><input type="checkbox" class="check" data-act="sel" data-id="${t.id}"${state.selected.has(t.id) ? ' checked' : ''}></td>
+    <td data-label="Ticket">${num(t.number)}</td>
+    <td data-label="Code">${esc(t.code)}</td>
+    <td data-label="Event">${esc(eventName(t.eventId))}</td>
+    <td data-label="Category">${esc(t.category)}</td>
+    <td data-label="Batch">${esc(t.batch || '—')}</td>
+    <td data-label="Holder">${esc(t.holder || '—')}</td>
+    <td data-label="Status">${badge(t.status, t.status === 'used' ? 'scanned' : t.status)}</td>
+    <td data-label="Scanned">${fmt(t.scannedAt)}</td>
+    <td><div class="toolbar" style="justify-content:flex-end">
+      <button class="btn sm" data-act="edit-ticket" data-id="${t.id}">Edit</button>
+      <button class="btn sm danger" data-act="del-ticket" data-id="${t.id}">Delete</button>
+    </div></td></tr>`).join('')
+    : `<tr><td colspan="10" class="empty">${db.tickets.length ? 'No tickets match these filters.' : 'No tickets yet. Generate a batch to begin.'}</td></tr>`;
+  const n = state.selected.size;
+  const bulkEl = $('#bulk');
+  if (bulkEl) bulkEl.classList.toggle('hidden', !n);
+  const selCountEl = $('#selCount');
+  if (selCountEl) selCountEl.textContent = n;
+}
+function vDesign() {
+  const d = design();
+  return `<div class="split">
+    <div class="panel">
+      <h2>Ticket design</h2>
+      <p class="small">Upload your designed ticket. A QR placeholder sits on it, and each ticket receives its own code at that position.</p>
+      <div class="field" style="margin-top:14px"><span>Ticket image (PNG or JPG)</span><input id="designFile" type="file" accept="image/*"></div>
+      <div class="field"><span>Horizontal position: <b id="vx">${d.x}</b>%</span><input type="range" min="0" max="95" value="${d.x}" data-design="x"></div>
+      <div class="field"><span>Vertical position: <b id="vy">${d.y}</b>%</span><input type="range" min="0" max="95" value="${d.y}" data-design="y"></div>
+      <div class="field"><span>QR size: <b id="vs">${d.size}</b>% of ticket height</span><input type="range" min="20" max="95" value="${d.size}" data-design="size"></div>
+      <div class="field"><span>Ticket width (cm)</span><input type="number" step="0.1" min="1" value="${d.wcm}" data-design="wcm"></div>
+      <div class="field"><span>Ticket height (cm)</span><input type="number" step="0.1" min="0.5" value="${d.hcm}" data-design="hcm"></div>
+      <div class="toolbar" style="margin-top:6px">
+        <button class="btn sm" data-act="design-reset">Reset placement</button>
+        <button class="btn sm danger" data-act="design-remove"${d.image ? '' : ' disabled'}>Remove design</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Preview</h2>
+      <p class="small" style="margin:4px 0 12px">The square is a placeholder. Printed tickets show each ticket's own QR code.</p>
+      <div id="designPreview" class="design"></div>
+      <p class="small" style="margin:10px 0">Printed size per ticket: <b>${d.wcm} × ${d.hcm} cm</b></p>
+      <div class="toolbar">
+        <select data-input="design" data-key="printEvent" style="flex:1 1 200px">${db.events.map(e => `<option value="${e.id}"${e.id === (state.printEvent || db.events[0]?.id) ? ' selected' : ''}>${esc(e.name)}</option>`).join('')}</select>
+        <button class="btn" data-act="print-prepare">Prepare print sheet</button>
+        <button class="btn primary" data-act="download-pdf">Download PDF</button>
+      </div>
+      <p class="small" style="margin-top:8px">Download PDF saves five tickets per A4 page, ready to print at actual size (100%).</p>
+      <div id="printArea"></div>
+    </div>
+  </div>`;
+}
+function vScanner() {
+  return `<div class="split">
+    <div class="panel">
+      <div class="panel-head"><h2>Live scanner</h2>
+        <div class="toolbar"><button class="btn primary sm" data-act="cam-start">Start camera</button><button class="btn sm" data-act="cam-stop">Stop</button></div>
+      </div>
+      <div id="reader"></div>
+      <form id="manualForm" style="margin-top:16px">
+        <label class="field"><span>Manual entry (code)</span>
+          <div class="toolbar"><input id="manual" placeholder="TC-XXXXXXXX" autocomplete="off" style="flex:1"><button class="btn" type="submit">Validate</button></div>
+        </label>
+      </form>
+      <p class="small" id="scanStats"></p>
+    </div>
+    <div class="panel"><h2>Result</h2><div id="scanResult" class="result" style="margin-top:12px"></div></div>
+  </div>`;
+}
+function vLogs() {
+  const f = ['valid', 'duplicate', 'void', 'invalid'].map(r => `<option value="${r}"${state.logFilter === r ? ' selected' : ''}>${r[0].toUpperCase() + r.slice(1)}</option>`).join('');
+  return `<div class="panel">
+    <div class="panel-head">
+      <div><h2>Scan audit log</h2><p class="small">Every scan attempt on this device.</p></div>
+      <div class="toolbar"><button class="btn" data-act="export-logs">Export CSV</button><button class="btn danger" data-act="clear-logs">Clear logs</button></div>
+    </div>
+    <div class="toolbar">
+      <input type="search" placeholder="Search code or device…" data-input="logs" data-key="logSearch">
+      <select data-input="logs" data-key="logFilter"><option value="">All results</option>${f}</select>
+    </div>
+    <div class="tablewrap" style="margin-top:12px"><table>
+      <thead><tr><th>Time</th><th>Code</th><th>Result</th><th>Device</th><th>Note</th><th></th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+  </div>`;
+}
+function drawLogs() {
+  const q = state.logSearch.toLowerCase();
+  const rows = db.logs.filter(l =>
+    (!state.logFilter || l.result === state.logFilter) &&
+    (!q || (l.code || '').toLowerCase().includes(q) || (l.device || '').toLowerCase().includes(q))).slice(0, 500);
+  $('#tb').innerHTML = rows.length ? rows.map(l => `<tr>
+    <td data-label="Time">${fmt(l.at)}</td>
+    <td data-label="Code">${esc(l.code || '—')}</td>
+    <td data-label="Result">${badge(l.result)}</td>
+    <td data-label="Device">${esc(l.device)}</td>
+    <td data-label="Note" class="wrap">${esc(l.note)}</td>
+    <td><button class="btn sm danger" data-act="del-log" data-id="${l.id}">Delete</button></td></tr>`).join('')
+    : '<tr><td colspan="6" class="empty">No scan records.</td></tr>';
+}
+function vData() {
+  return `<div class="split">
+    <div class="panel">
+      <h2>Export</h2>
+      <p class="small">Copy a full JSON backup, or the ticket register and scan log as CSV. Stored data lives in this browser only.</p>
+      <div class="toolbar" style="margin-top:14px">
+        <button class="btn primary" data-act="export-json">Full backup (JSON)</button>
+        <button class="btn" data-act="export-tickets">Tickets (CSV)</button>
+        <button class="btn" data-act="export-logs">Scan log (CSV)</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Restore</h2>
+      <p class="small">Paste a JSON backup or choose a file. Restoring replaces all current data.</p>
+      <div class="toolbar" style="margin-top:14px">
+        <button class="btn" data-act="import-paste">Paste backup</button>
+        <label class="btn" style="cursor:pointer">Choose file<input id="importFile" type="file" accept="application/json,.json" hidden></label>
+      </div>
+    </div>
+    <div class="panel wide" style="border-color:#4a2a2a">
+      <h2>Reset</h2>
+      <p class="small">Permanently erase every event, ticket and log stored in this browser.</p>
+      <div style="margin-top:14px"><button class="btn danger" data-act="erase-all">Erase all data</button></div>
+    </div>
+  </div>`;
+}
 
-  <script type="module">
-    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/+esm';
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
-    import { getMessaging, getToken } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-messaging.js';
+const VIEWS = { dashboard: vDashboard, events: vEvents, tickets: vTickets, design: vDesign, scanner: vScanner, logs: vLogs, data: vData };
+const DRAW = { events: drawEvents, tickets: drawTickets, logs: drawLogs, design: drawDesign };
 
-    const SERVER_URL = 'https://webpushpractice.vercel.app';
-    const SUPABASE_URL = 'https://uiintvpemhhwulruggku.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpaW50dnBlbWhod3VscnVnZ2t1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyODc1ODYsImV4cCI6MjExMDg2MzU4Nn0.MZe4_xAUIm7LubxhSJ6TmrK4BdAKHPiMIJof6lBnn8E';
-    const VAPID_KEY = 'BMloa8L2xHWbIVf9BVdsLGRAGon0ka6jCl3ZF1IAQetV-WjTomgUgaEs48FA8SScMtr_0JIxxptg6KL5tqSXjwo';
-    const firebaseConfig = {
-      apiKey: 'AIzaSyCxYjffm9bKBNZ0x-4Us0F_ERIgbp9LqrI',
-      authDomain: 'push-demo-10d34.firebaseapp.com',
-      projectId: 'push-demo-10d34',
-      storageBucket: 'push-demo-10d34.firebasestorage.app',
-      messagingSenderId: '489596640686',
-      appId: '1:489596640686:web:fb29b72efbc98b7a183c3f'
-    };
+function render() {
+  $$('#nav button').forEach(b => {
+    const on = b.dataset.page === state.page;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-current', on ? 'page' : 'false');
+  });
+  $('#pageTitle').textContent = PAGES[state.page][0];
+  $('#pageSub').textContent = PAGES[state.page][1];
+  $('#view').innerHTML = VIEWS[state.page]();
+  DRAW[state.page]?.();
+  if (state.page === 'scanner') renderScanResult();
+  $('#pill').textContent = `${db.events.length} events · ${db.tickets.length} tickets`;
+}
+function setPage(p) {
+  if (state.page === 'scanner' && p !== 'scanner') stopCam();
+  Object.assign(state, { page: p, search: '', status: '', logSearch: '', logFilter: '' });
+  state.selected.clear();
+  render();
+  window.scrollTo({ top: 0 });
+}
 
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    const messaging = getMessaging(initializeApp(firebaseConfig));
+/* ---------- event wiring (delegated) ---------- */
+document.addEventListener('click', e => {
+  const close = e.target.closest('[data-close]');
+  if (close) return close.closest('dialog').close();
+  const el = e.target.closest('[data-act]');
+  if (!el || el.type === 'checkbox') return;
+  const { act, id, page, to } = el.dataset;
+  const actions = {
+    nav: () => setPage(page),
+    'new-event': () => eventForm(),
+    'edit-event': () => eventForm(evById(id)),
+    'del-event': () => deleteEvent(id),
+    'view-tickets': () => { state.eventFilter = id; setPage('tickets'); },
+    'new-batch': batchForm,
+    'edit-ticket': () => ticketForm(db.tickets.find(t => t.id === id)),
+    'del-ticket': () => deleteTickets([id]),
+    'bulk-del': () => deleteTickets([...state.selected]),
+    bulk: () => setStatus([...state.selected], to),
+    'export-tickets': exportTickets,
+    'export-logs': exportLogs,
+    'export-json': () => showText('Full backup (JSON)', JSON.stringify(db, null, 2)),
+    'import-paste': importPaste,
+    'erase-all': eraseAll,
+    'del-log': () => { db.logs = db.logs.filter(l => l.id !== id); persist(); drawLogs(); toast('Log entry deleted.'); },
+    'clear-logs': clearLogs,
+    'design-reset': () => { db.design = Object.assign(design(), { x: 80, y: 15, size: 70 }); persist(); render(); },
+    'design-remove': removeDesign,
+    'print-prepare': preparePrint,
+    'download-pdf': downloadPDF,
+    'cam-start': startCam,
+    'cam-stop': stopCam,
+    copy: copyTxt
+  };
+  actions[act]?.();
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.design) return setDesign(el.dataset.design, el.value);
+  if (!el.dataset.input) return;
+  state[el.dataset.key || 'search'] = el.value;
+  DRAW[state.page]?.();
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'designFile') { uploadDesign(el.files[0]); el.value = ''; return; }
+  if (el.id === 'importFile') {
+    const f = el.files[0];
+    el.value = '';
+    if (f) f.text().then(importText);
+    return;
+  }
+  if (el.dataset.act === 'sel') {
+    el.checked ? state.selected.add(el.dataset.id) : state.selected.delete(el.dataset.id);
+    drawTickets();
+  } else if (el.dataset.act === 'sel-all') {
+    filteredTickets().forEach(t => el.checked ? state.selected.add(t.id) : state.selected.delete(t.id));
+    drawTickets();
+  }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'manualForm') return;
+  e.preventDefault();
+  const v = $('#manual').value;
+  $('#manual').value = '';
+  validate(v);
+});
 
-    const $ = id => document.getElementById(id);
-    const joinEl = $('join');
-    const joinForm = $('joinForm');
-    const nameInput = $('nameInput');
-    const listEl = $('messages');
-    const sendForm = $('sendForm');
-    const textInput = $('text');
-    const notifyBtn = $('notify');
-    const statusEl = $('status');
-
-    let myName = localStorage.getItem('chatName') || '';
-    const seen = new Set();
-
-    function addMessage(m) {
-      if (seen.has(m.id)) return;
-      seen.add(m.id);
-
-      const div = document.createElement('div');
-      div.className = 'msg' + (m.sender === myName ? ' mine' : '');
-
-      const who = document.createElement('div');
-      who.className = 'who';
-      who.textContent = m.sender;
-
-      const text = document.createElement('div');
-      text.className = 'text';
-      text.textContent = m.body;
-
-      div.append(who, text);
-      listEl.appendChild(div);
-      listEl.scrollTop = listEl.scrollHeight;
-    }
-
-    // Listen first, then load history. Duplicates are skipped by id.
-    function listenForMessages() {
-      supabase.channel('chat')
-        .on('postgres_changes',
-          { event: 'INSERT', schema: 'public', table: 'messages' },
-          payload => addMessage(payload.new))
-        .subscribe();
-    }
-
-    async function loadHistory() {
-      const { data, error } = await supabase
-        .from('messages')
-        .select('*')
-        .order('created_at', { ascending: true })
-        .limit(200);
-      if (error) {
-        statusEl.textContent = 'Could not load messages: ' + error.message;
-        return;
-      }
-      data.forEach(addMessage);
-    }
-
-    async function setupPush() {
-      if (!('serviceWorker' in navigator) || !('Notification' in window)) {
-        statusEl.textContent = 'This browser does not support notifications.';
-        return;
-      }
-
-      // Must run directly from a click, or on a page the user already granted
-      const permission = await Notification.requestPermission();
-      if (permission !== 'granted') {
-        statusEl.textContent = 'Notifications are off. You can still chat.';
-        notifyBtn.hidden = false;
-        return;
-      }
-
-      const reg = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
-      await navigator.serviceWorker.ready;
-
-      const token = await getToken(messaging, {
-        vapidKey: VAPID_KEY,
-        serviceWorkerRegistration: reg
-      });
-      if (!token) throw new Error('No token returned');
-
-      const res = await fetch(SERVER_URL + '/api/register-token', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, name: myName })
-      });
-      if (!res.ok) throw new Error('register-token returned ' + res.status);
-
-      notifyBtn.hidden = true;
-      statusEl.textContent = 'Notifications on for ' + myName + '.';
-    }
-
-    function reportError(err) {
-      statusEl.textContent = 'Error: ' + err.message;
-    }
-
-    joinForm.addEventListener('submit', e => {
-      e.preventDefault();
-      myName = nameInput.value.trim().slice(0, 30);
-      if (!myName) return;
-      localStorage.setItem('chatName', myName);
-      joinEl.hidden = true;
-
-      // Call first, before any other await, so the permission prompt is allowed
-      setupPush().catch(reportError);
-      listenForMessages();
-      loadHistory();
-    });
-
-    notifyBtn.addEventListener('click', () => {
-      setupPush().catch(reportError);
-    });
-
-    sendForm.addEventListener('submit', async e => {
-      e.preventDefault();
-      const body = textInput.value.trim();
-      if (!body) return;
-      textInput.value = '';
-
-      try {
-        const res = await fetch(SERVER_URL + '/api/message', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sender: myName, body })
-        });
-        if (!res.ok) throw new Error('send returned ' + res.status);
-        const data = await res.json();
-        addMessage(data.message);
-      } catch (err) {
-        reportError(err);
-      }
-    });
-
-    // Startup
-    if (myName) {
-      joinEl.hidden = true;
-      listenForMessages();
-      loadHistory();
-      if (Notification.permission === 'granted') {
-        setupPush().catch(reportError);
-      } else {
-        notifyBtn.hidden = false;
-      }
-    } else {
-      joinEl.hidden = false;
-      nameInput.focus();
-    }
-  </script>
+render();
+</script>
 </body>
 </html>
